@@ -1,0 +1,25 @@
+<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex,nofollow,noarchive"><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: blob:; font-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; manifest-src 'self'; worker-src 'self'; connect-src 'self'; form-action 'none'"><title>.</title><link rel="icon" href="icon-192.png"><style>body{margin:0;min-height:100vh;display:grid;place-content:center;justify-items:center;gap:12px;font:17px system-ui;color:#333;background:#fff;text-align:center;padding:24px;box-sizing:border-box}input{font:16px system-ui;padding:12px;border:1px solid #999;border-radius:10px;width:min(300px,80vw);direction:ltr}button{font:17px system-ui;padding:12px 28px;border:0;border-radius:10px;background:#333;color:#fff}</style></head><body><script>
+(async()=>{
+const B=document.body,LS='k',rx=/^[\w-]{32}$/,pick=s=>{const m=/(?:#|^)([\w-]{32})$/.exec((s||'').trim());return m?m[1]:''};
+const get=()=>{try{return localStorage.getItem(LS)||''}catch(e){return''}},put=k=>{try{localStorage.setItem(LS,k)}catch(e){}};
+const alone=navigator.standalone||matchMedia('(display-mode:standalone)').matches;
+const msg=t=>{B.textContent=t};
+const ask=t=>{B.textContent='';const p=document.createElement('div'),i=document.createElement('input'),b=document.createElement('button');p.textContent=t;i.setAttribute('aria-label','الرابط');i.autocomplete='off';b.textContent='متابعة';b.onclick=async()=>{const k=pick(i.value);if(!k||!await run(k))p.textContent='الرابط غير مكتمل. انسخه كاملًا ثم الصقه هنا.'};B.append(p,i,b)};
+let data;
+async function run(k){
+  if(!data){const r=await fetch('d.bin');if(!r.ok)throw 0;data=new Uint8Array(await r.arrayBuffer())}
+  const h=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('page:'+k));
+  let t;try{t=new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:data.slice(0,12)},await crypto.subtle.importKey('raw',h,'AES-GCM',false,['decrypt']),data.slice(12)))}catch(e){return false}
+  put(k);history.replaceState(null,'',location.pathname+'#'+k);
+  try{const nm=/<title>([^<]+)/.exec(t)[1],c=await caches.open('named');await c.put('manifest.webmanifest',new Response(JSON.stringify({...await(await fetch('manifest.webmanifest')).json(),name:nm,short_name:nm,lang:'ar',dir:'rtl'}),{headers:{'Content-Type':'application/manifest+json'}}))}catch(e){}
+  t=t.replace('@@K@@',k);document.open();document.write(t);document.close();return true}
+addEventListener('hashchange',()=>location.reload());
+try{
+  if(!globalThis.crypto||!crypto.subtle)return;
+  const u=pick(location.hash),s=get();
+  if(u&&await run(u))return;
+  if(rx.test(s)&&await run(s))return;
+  if(alone)ask('الصق الرابط الذي وصلك.');else if(location.hash.length>1)msg('الرابط غير مكتمل أو قديم. اطلبه من جديد ممن أرسله.');
+}catch(e){if(location.hash.length>1||get())msg('تعذّر الفتح. تأكد من الاتصال ثم أعد المحاولة.')}
+})();
+</script></body></html>
