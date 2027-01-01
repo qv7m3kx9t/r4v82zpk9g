@@ -6,14 +6,22 @@ const alone=navigator.standalone||matchMedia('(display-mode:standalone)').matche
 const msg=t=>{B.textContent=t};
 const ask=t=>{B.textContent='';const p=document.createElement('div'),i=document.createElement('input'),b=document.createElement('button');p.textContent=t;i.setAttribute('aria-label','الرابط');i.autocomplete='off';b.textContent='متابعة';b.onclick=async()=>{const k=pick(i.value);if(!k||!await run(k))p.textContent='الرابط غير مكتمل. انسخه كاملًا ثم الصقه هنا.'};B.append(p,i,b)};
 const el=(t,x,c)=>{const e=document.createElement(t);e.textContent=x;if(c)e.style.cssText=c;return e};
+// طريقة الإضافة لمن يستخدمها أول مرة. الرابط نفسه لا يُكتب هنا، بل يُطلب من المرسل
+const help=(k,back)=>{B.textContent='';const ap=/^Apple/.test(navigator.vendor||''),ph=navigator.maxTouchPoints>1,S=(n,t)=>{const d=el('div','','display:flex;gap:12px;text-align:start;width:min(340px,86vw);font-size:18px;line-height:1.6');d.append(el('b',n,'flex:none;width:32px;height:32px;border-radius:50%;background:#00603f;color:#fff;display:grid;place-content:center;font-size:17px'),el('span',t));B.append(d)};
+  B.append(el('h1','إضافة الأداة إلى جهازك','font-size:24px;margin:0 0 6px'));
+  const add=ap&&ph?'اضغط زر المشاركة في Safari، ثم "إضافة إلى الشاشة الرئيسية".':ph?'اضغط قائمة Chrome، ثم "إضافة إلى الشاشة الرئيسية".':'اضغط علامة التثبيت في شريط العنوان.';let n=1;
+  if(!k){S(n++,'اطلب رابط الأداة ممن أرسل إليك الملف.');const a=el('a','طلب الرابط عبر واتساب','font-size:19px;font-weight:600;padding:14px 30px;background:#00603f;color:#fff;border-radius:14px;text-decoration:none');a.href='https://wa.me/?text='+encodeURIComponent('السلام عليكم، وصلني ملفك. أرسل إليّ رابط الأداة لأضيفها إلى جهازي من فضلك.');a.target='_blank';a.rel='noopener';B.append(a);S(n++,ap&&ph?'افتح الرابط في Safari.':'افتح الرابط في Chrome.')}
+  else{S(n++,'افتح الأداة من هذا الزر.');const b=el('button','فتح الأداة','font-size:19px;font-weight:600;background:#00603f;border-radius:14px');b.onclick=()=>run(k);B.append(b)}
+  S(n++,add);S(n++,'ارجع إلى الملف، واضغط زره الأخضر.');if(back){const b=el('button','رجوع','background:#fff;color:#00603f;border:1px solid #00603f');b.onclick=back;B.append(b)}};
 const bridge=(tx,go)=>{B.textContent='';const b=el('button','نسخ','font-size:24px;font-weight:600;padding:20px 64px;background:#00603f;border-radius:16px'),p=el('div','اضغط نسخ، ثم افتح الأداة من شاشة جهازك.','font-size:19px;max-width:320px;line-height:1.7'),a=document.createElement('textarea');a.readOnly=true;a.value=tx;a.style.cssText='position:fixed;top:0;right:0;width:1px;height:1px;padding:0;border:0;opacity:0;pointer-events:none';a.setAttribute('aria-hidden','true');a.tabIndex=-1;
-  b.onclick=async()=>{let ok=0;try{await navigator.clipboard.writeText(tx);ok=1}catch(e){a.select();a.setSelectionRange(0,tx.length);try{ok=document.execCommand('copy')}catch(x){}}b.textContent=ok?'تم النسخ':'تعذّر النسخ';p.textContent=ok?'الآن افتح الأداة من أيقونتها على شاشتك، واضغط "فتح ملف مستلم"، ثم "لصق".':'اضغط الزر مرة أخرى.'};
+  b.onclick=async()=>{let ok=0;try{await navigator.clipboard.writeText(tx);ok=1}catch(e){a.select();a.setSelectionRange(0,tx.length);try{ok=document.execCommand('copy')}catch(x){}}b.textContent=ok?'تم النسخ':'تعذّر النسخ';p.textContent=ok?'الآن افتح الأداة من أيقونتها على شاشتك، واضغط "فتح ملف مستلم". إذا سألك الجهاز، فاختر "لصق".':'اضغط الزر مرة أخرى.'};
   B.append(p,b);if(go){const g=el('button','الفتح هنا مباشرة','background:#fff;color:#00603f;border:1px solid #00603f');g.onclick=async()=>{g.textContent='لحظات';if(!await go())g.textContent='تعذّر الفتح هنا'};B.append(g)}
-  B.append(el('div','ليست الأداة على جهازك؟ اطلب رسالة الدعوة ممن أرسل إليك الملف.','font-size:15px;color:#666;max-width:300px;line-height:1.6'),a)};
+  const f=el('button','أول مرة؟ أضف الأداة إلى جهازك','background:#f6e9c3;color:#3d2f06');f.onclick=()=>help(rx.test(get())?get():'',()=>bridge(tx,go));B.append(f,a)};
 // صفحة المواعيد: زر يحمل المواعيد نفسها، فيفتحها Safari في التقويم
-const calendar=z=>{B.textContent='';const p=el('div','','font-size:19px;max-width:320px;line-height:1.7');B.append(p);try{const b=Uint8Array.from(atob(z.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0)),t=new TextDecoder().decode(b);if(!t.startsWith('BEGIN:VCALENDAR'))throw 0;
-  history.replaceState(null,'',location.pathname);const a=el('a','فتح التقويم','font-size:22px;font-weight:600;padding:18px 44px;background:#00603f;color:#fff;border-radius:16px;text-decoration:none');a.href='data:text/calendar;charset=utf-8,'+encodeURIComponent(t);p.textContent='اضغط الزر، ثم "إضافة الكل"، ثم ارجع إلى الأداة.';B.append(a);
-  const f=new File([t],'cal.ics',{type:'text/calendar'});if(navigator.canShare&&navigator.canShare({files:[f]})){const g=el('button','لم يفتح؟ شارك ملف المواعيد','background:#fff;color:#00603f;border:1px solid #00603f');g.onclick=()=>navigator.share({files:[f]}).catch(()=>{});B.append(g)}}catch(e){p.textContent='تعذّر فتح التقويم هنا. ارجع إلى الأداة، وشارك ملف المواعيد بدلًا من ذلك.'}};
+const calendar=async z=>{B.textContent='';const p=el('div','جارٍ التجهيز','font-size:19px;max-width:320px;line-height:1.7');B.append(p);try{const b=Uint8Array.from(atob(z.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0)),t=new TextDecoder().decode(b);if(!t.startsWith('BEGIN:VCALENDAR'))throw 0;const sw=navigator.serviceWorker;await sw.register('sw.js');await sw.ready;for(let i=0;i<40&&!sw.controller;i++)await new Promise(a=>setTimeout(a,150));if(!sw.controller)throw 0;const c=await caches.open('cal');await c.put('cal.ics',new Response(b));
+  history.replaceState(null,'',location.pathname);const a=el('a','فتح التقويم','font-size:22px;font-weight:600;padding:18px 44px;background:#00603f;color:#fff;border-radius:16px;text-decoration:none');a.href='cal.ics';p.textContent='اضغط الزر، ثم "إضافة الكل"، ثم ارجع إلى الأداة.';B.append(a);const f=new File([t],'cal.ics',{type:'text/calendar'});if(navigator.canShare&&navigator.canShare({files:[f]})){const g=el('button','لم يفتح؟ شارك ملف المواعيد','background:#fff;color:#00603f;border:1px solid #00603f');g.onclick=()=>navigator.share({files:[f]}).catch(()=>{});B.append(g)}}catch(e){p.textContent='تعذّر فتح التقويم هنا. ارجع إلى الأداة، وشارك ملف المواعيد بدلًا من ذلك.'}};
+// هل الطلب الأصلي محفوظ في هذا المتصفح نفسه؟ عندها يُفتح الملف مباشرة دون نسخ
+const mine=async q=>{try{if(!q||!(await indexedDB.databases()).some(d=>d.name=='mh-forms'))return false;const db=await new Promise((a,b)=>{const o=indexedDB.open('mh-forms');o.onsuccess=()=>a(o.result);o.onerror=b}),L=await new Promise((a,b)=>{const g=db.transaction('recs').objectStore('recs').getAll();g.onsuccess=()=>a(g.result);g.onerror=b});db.close();return L.some(r=>r.rq&&r.rq[q])}catch(e){return false}};
 let data;
 async function run(k){
   if(!data){const r=await fetch('d.bin');if(!r.ok)throw 0;data=new Uint8Array(await r.arrayBuffer())}
@@ -25,12 +33,13 @@ async function run(k){
 addEventListener('hashchange',()=>location.reload());
 try{
   if(!globalThis.crypto||!crypto.subtle)return;
+  if(location.hash=='#h'){const k=get();return help(rx.test(k)?k:'')}
   const CA=/^#c=([\w-]+)$/.exec(location.hash);if(CA)return calendar(CA[1]);
   try{caches.delete('cal')}catch(e){}
   const X=/^#x=([\w-]+)\.([\w-]+)$/.exec(location.hash);
-  if(X){const st=x=>x.replace(/-/g,'+').replace(/_/g,'/'),tx='MHF1:'+st(X[1])+':'+st(X[2])+':END',k=get(),ap=/^Apple/.test(navigator.vendor||''),ph=ap&&navigator.maxTouchPoints>1;let kd=0;try{kd=JSON.parse(atob(st(X[1]))).forms}catch(e){}
+  if(X){const st=x=>x.replace(/-/g,'+').replace(/_/g,'/'),tx='MHF1:'+st(X[1])+':'+st(X[2])+':END',k=get(),ap=/^Apple/.test(navigator.vendor||''),ph=ap&&navigator.maxTouchPoints>1;let kd=0,rq='';try{const m=JSON.parse(atob(st(X[1])));kd=m.forms;rq=m.q}catch(e){}
     const open_=async()=>{try{const c=await caches.open('inbox');await c.put('in',new Response(tx))}catch(e){}return run(k)};
-    if(rx.test(k)&&!ap&&await open_())return;
+    if(rx.test(k)&&(!ap||kd==3&&await mine(rq))&&await open_())return;
     bridge(tx,rx.test(k)&&(!ph||kd==2)?open_:0);return}
   const u=pick(location.hash),s=get();
   if(u&&await run(u))return;
